@@ -1,4 +1,5 @@
 # Welcome to Accessgo
+This App is only a UI prototype without functional features
 
 ## Get started
 
