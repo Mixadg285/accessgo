@@ -1,6 +1,4 @@
-# Welcome to your Expo app 👋
-
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# Welcome to Accessgo
 
 ## Get started
 
@@ -33,16 +31,22 @@ When you're ready, run:
 npm run reset-project
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+# Main Page
+<img width="361" height="771" alt="image" src="https://github.com/user-attachments/assets/c57355f8-aa15-4ada-8f1d-d19404b0ba00" />
 
-## Learn more
+# Route Planning Page
+<img width="590" height="1280" alt="image" src="https://github.com/user-attachments/assets/d9811a9f-e503-46fc-ab55-f427682cb952" />
 
-To learn more about developing your project with Expo, look at the following resources:
+# Profile Page
+<img width="590" height="1280" alt="image" src="https://github.com/user-attachments/assets/ba85914d-cf9d-45e2-ad9d-237565be73c9" />
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+# Travel Buddy Page
+<img width="590" height="1280" alt="image" src="https://github.com/user-attachments/assets/25bc48f8-74e7-4550-a204-a49a6cd6ee88" />
 
-## Join the community
+
+
+
+
 
 Join our community of developers creating universal apps.
 
