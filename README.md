@@ -67,6 +67,10 @@ cd accessgo
 
 > **Tip:** From now on, always run commands **inside the `accessgo` folder**.
 
+Open the VSCode from the accessgo path:
+```
+code .
+```
 ---
 
 ## Step 2: Install the project's packages
