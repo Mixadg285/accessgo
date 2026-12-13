@@ -1,118 +1,179 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View, useColorScheme, TextInput } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Image } from 'expo-image';
+import { StyleSheet, TextInput, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { IconButton } from '@/components/ui/icon-button';
+import { ListRow } from '@/components/ui/list-row';
+import { RouteLine } from '@/components/ui/route-line';
+import { Screen } from '@/components/ui/screen';
+import { StatusPill } from '@/components/ui/status-pill';
+import { Divider, Surface } from '@/components/ui/surface';
+import { AppText } from '@/components/ui/text';
+import { RECENT_DESTINATIONS } from '@/constants/mock-data';
+import { Radius, Type } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { tripStore, useTrip } from '@/hooks/use-trip';
 
 export default function RoutePlanningScreen() {
-  const isDark = useColorScheme() === 'dark';
-  const [routeFound, setRouteFound] = useState(false);
+  const trip = useTrip();
+  const [from, setFrom] = useState(trip.from);
+  const [to, setTo] = useState('');
+  const [stepFree, setStepFree] = useState(true);
+  const [fewerChanges, setFewerChanges] = useState(false);
+  const [found, setFound] = useState(false);
 
-  // States to capture interactive simulated input values
-  const [startStation, setStartStation] = useState('');
-  const [endStation, setEndStation] = useState('');
+  const canSearch = from.trim().length > 0 && to.trim().length > 0;
+
+  const edit = (setter: (v: string) => void) => (value: string) => {
+    setter(value);
+    setFound(false);
+  };
+
+  const find = () => {
+    tripStore.set({ from: from.trim(), to: to.trim(), rerouted: false });
+    setFound(true);
+  };
+
+  const swap = () => {
+    setFrom(to);
+    setTo(from);
+    setFound(false);
+  };
+
+  const footer = found ? (
+    <>
+      <Button label="Start journey" icon="navigate" size="lg" haptic onPress={() => router.push('/navigation')} />
+      <Button kind="ghost" label="Edit trip" onPress={() => setFound(false)} />
+    </>
+  ) : (
+    <>
+      <Button label="Find step-free route" size="lg" disabled={!canSearch} onPress={find} />
+      {!canSearch ? (
+        <AppText variant="caption" tone="muted" align="center">
+          Enter where you&apos;re starting and where you&apos;re going.
+        </AppText>
+      ) : null}
+    </>
+  );
 
   return (
-    <ThemedView style={styles.container}>
-      <ThemedText type="title" style={styles.title}>Route Planning</ThemedText>
-      
-      {/* Interactive Search Input Simulation */}
-      <View style={[styles.inputBox, { backgroundColor: isDark ? '#1E1E1E' : '#F0F4F8' }]}>
-        
-        {/* Starting Station */}
-        <View style={styles.inputRow}>
-          <Ionicons name="radio-button-on" size={20} color="#4A90E2" />
-          <TextInput
-            style={[styles.inputField, { color: isDark ? '#FFFFFF' : '#000000' }]}
-            value={startStation}
-            onChangeText={setStartStation}
-            placeholder="Enter starting station..."
-            placeholderTextColor={isDark ? '#8E8E93' : '#A4B8D1'}
-            clearButtonMode="while-editing"
+    <Screen footer={footer}>
+      <Surface style={styles.planner}>
+        <View style={styles.flex}>
+          <RouteLine
+            gap={12}
+            stops={[
+              {
+                key: 'from',
+                state: 'origin',
+                nodeCenter: 26,
+                content: <Field label="Starting station" placeholder="Starting station" value={from} onChangeText={edit(setFrom)} />,
+              },
+              {
+                key: 'to',
+                state: 'destination',
+                nodeCenter: 26,
+                content: (
+                  <Field
+                    label="Destination"
+                    placeholder="Where to?"
+                    value={to}
+                    onChangeText={edit(setTo)}
+                    onSubmitEditing={canSearch ? find : undefined}
+                  />
+                ),
+              },
+            ]}
           />
         </View>
-        
-        {/* Connected Visual Routing Line */}
-        <View style={styles.lineConnector} />
-        
-        {/* Destination Station */}
-        <View style={styles.inputRow}>
-          <Ionicons name="location" size={20} color="#FF3B30" />
-          <TextInput
-            style={[styles.inputField, { color: isDark ? '#FFFFFF' : '#000000' }]}
-            value={endStation}
-            onChangeText={setEndStation}
-            placeholder="Enter destination..."
-            placeholderTextColor={isDark ? '#8E8E93' : '#A4B8D1'}
-            clearButtonMode="while-editing"
-          />
+        <IconButton icon="swap-vertical" label="Swap start and destination" tone="plain" onPress={swap} />
+      </Surface>
+
+      <View style={styles.section}>
+        <AppText variant="heading" header>
+          Route options
+        </AppText>
+        <View style={styles.chips}>
+          <Chip label="Step-free only" selected={stepFree} onPress={() => setStepFree((v) => !v)} />
+          <Chip label="Fewer changes" selected={fewerChanges} onPress={() => setFewerChanges((v) => !v)} />
         </View>
       </View>
 
-      {!routeFound ? (
-        <TouchableOpacity style={styles.primaryButton} onPress={() => setRouteFound(true)}>
-          <ThemedText style={styles.buttonText}>Find Accessible Route</ThemedText>
-        </TouchableOpacity>
-      ) : (
-        <View style={styles.resultsContainer}>
-          <ThemedText type="subtitle" style={styles.resultHeader}>Accessible Route Found</ThemedText>
-          
-          <View style={[styles.routeCard, { backgroundColor: isDark ? '#2A2A2A' : '#E5F1F8' }]}>
-            <View style={styles.routeStep}>
-              <Ionicons name="subway" size={24} color="#4A90E2" />
-              <View style={styles.stepDetails}>
-                <ThemedText type="defaultSemiBold">LRT Kelana Jaya Line</ThemedText>
-                <ThemedText style={styles.dimText}>Platform 1 • Step-free boarding</ThemedText>
-              </View>
-            </View>
-            <View style={styles.routeStep}>
-              <Ionicons name="arrow-down" size={20} color="#8E8E93" style={{ marginLeft: 2 }} />
-            </View>
-            <View style={styles.routeStep}>
-              <Ionicons name="checkmark-circle" size={24} color="#34C759" />
-              <View style={styles.stepDetails}>
-                <ThemedText type="defaultSemiBold">Arrive at {endStation || 'Destination'}</ThemedText>
-                <ThemedText style={styles.dimText}>Lifts fully operational</ThemedText>
-              </View>
-            </View>
+      {found ? (
+        <Animated.View entering={FadeInDown.duration(320)} style={styles.section} accessibilityLiveRegion="polite">
+          <AppText variant="heading" header>
+            Best step-free route
+          </AppText>
+          <View style={styles.chips}>
+            <StatusPill tone="ok" label="Step-free" />
+            <StatusPill tone="info" icon="time-outline" label="About 24 min" />
           </View>
-
-          <Link href="/navigation" asChild>
-            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: '#34C759' }]}>
-              <ThemedText style={styles.buttonText}>Start Journey</ThemedText>
-              <Ionicons name="arrow-forward" size={20} color="#FFF" />
-            </TouchableOpacity>
-          </Link>
+          <Surface>
+            <RouteLine
+              stops={[
+                { key: 'from', state: 'origin', title: from, detail: 'Take Lift A down to platform 1' },
+                { key: 'line', state: 'stop', title: 'Kelana Jaya Line', detail: 'Towards Gombak. Step-free boarding, 6 stops.' },
+                { key: 'to', state: 'destination', title: to, detail: 'Lifts working at every exit' },
+              ]}
+            />
+          </Surface>
+        </Animated.View>
+      ) : (
+        <View style={styles.section}>
+          <AppText variant="heading" header>
+            Recent
+          </AppText>
+          <Surface padded={false}>
+            {RECENT_DESTINATIONS.map((place, i) => (
+              <React.Fragment key={place}>
+                {i > 0 ? <Divider inset={74} /> : null}
+                <ListRow
+                  icon="time-outline"
+                  tone="neutral"
+                  title={place}
+                  accessibilityHint="Sets this as your destination"
+                  onPress={() => edit(setTo)(place)}
+                />
+              </React.Fragment>
+            ))}
+          </Surface>
         </View>
       )}
-    </ThemedView>
+    </Screen>
+  );
+}
+
+function Field({
+  label,
+  ...props
+}: { label: string } & Pick<
+  React.ComponentProps<typeof TextInput>,
+  'value' | 'onChangeText' | 'placeholder' | 'onSubmitEditing'
+>) {
+  const { c } = useTheme();
+  return (
+    <TextInput
+      accessibilityLabel={label}
+      placeholderTextColor={c.textMuted}
+      returnKeyType="search"
+      clearButtonMode="while-editing"
+      style={[
+        Type.body,
+        styles.field,
+        { color: c.text, backgroundColor: c.bg, borderColor: c.borderStrong },
+      ]}
+      {...props}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, paddingTop: 60 },
-  title: { marginBottom: 24 },
-  inputBox: { padding: 16, borderRadius: 16, gap: 4, marginBottom: 20 },
-  inputRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  /* Formatted TextInput field style rule */
-  inputField: { 
-    flex: 1, 
-    fontSize: 16, 
-    fontWeight: '500',
-    paddingVertical: 4
-  },
-  lineConnector: { width: 2, height: 20, backgroundColor: '#8E8E93', marginLeft: 9 },
-  primaryButton: { 
-    backgroundColor: '#4A90E2', padding: 16, borderRadius: 16, 
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 
-  },
-  buttonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
-  resultsContainer: { marginTop: 10, gap: 16 },
-  resultHeader: { fontSize: 18 },
-  routeCard: { padding: 16, borderRadius: 16, gap: 8 },
-  routeStep: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepDetails: { flex: 1 },
-  dimText: { opacity: 0.6, fontSize: 13, marginTop: 2 }
+  flex: { flex: 1 },
+  planner: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 4 },
+  field: { minHeight: 52, borderRadius: Radius.input, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 12 },
+  section: { gap: 12 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
